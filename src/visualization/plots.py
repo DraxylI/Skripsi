@@ -2,6 +2,8 @@ import os
 from typing import Dict, List, Any
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines
+import matplotlib.ticker
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -15,6 +17,7 @@ class PlotGenerator:
         self.figures_dir = os.path.abspath(figures_dir)
         os.makedirs(self.figures_dir, exist_ok=True)
         sns.set_theme(style="whitegrid", font="sans-serif")
+        plt.rcParams["font.sans-serif"] = ["Calibri", "Carlito", "DejaVu Sans"]
 
     def plot_all(
         self,
@@ -32,7 +35,7 @@ class PlotGenerator:
         p3 = self.plot_concept_sensitivity_matrix(sens_df)
         p4 = self.plot_feature_correlations(correlations_df)
 
-        saved_plots.extend([p1, p2, p3, p4])
+        saved_plots.extend([*p1, p2, p3, p4])
 
         if supp_df is not None and not supp_df.empty:
             metrics_long = self._combine_metrics(full_eval_df, supp_df)
@@ -44,60 +47,66 @@ class PlotGenerator:
             saved_plots.append(self.plot_lr_vs_rf_delta(rf_comparison_df))
         return saved_plots
 
-    def plot_accuracy_per_configuration(self, full_eval_df: pd.DataFrame) -> str:
-        """grafik_akurasi_per_konfigurasi.png: akurasi ± SE per konfigurasi dengan garis baseline."""
-        modules = sorted(full_eval_df["code_module"].unique())
-        n_mods = len(modules)
+    TEXT_WIDTH_IN = 6.0
+    CONCEPT_STYLE = {
+        "Acuan": ("#3d3d3d", "s", "Acuan (K0)"),
+        "Aktivitas VLE": ("#2a78d6", "o", "Aktivitas VLE (K1, K2)"),
+        "Skor penilaian berjalan": ("#eb6834", "D", "Skor penilaian berjalan (K3, K4)"),
+        "Penyelesaian penilaian": ("#1baf7a", "^", "Penyelesaian penilaian (K5)"),
+    }
 
-        fig, axes = plt.subplots(nrows=2, ncols=4, figsize=(18, 9), sharey=True)
-        axes = axes.flatten()
-
-        palette = {
-            "K0": "#2b5c8f",
-            "K1": "#4682b4",
-            "K2": "#5f9ea0",
-            "K3": "#e67e22",
-            "K4": "#f39c12",
-            "K5": "#27ae60"
-        }
-
-        for idx, mod in enumerate(modules):
-            ax = axes[idx]
-            mdf = full_eval_df[full_eval_df["code_module"] == mod]
-            configs = mdf["konfigurasi"].tolist()
-            means = mdf["rata_akurasi"].values
-            ses = mdf["standard_error"].values
-            colors = [palette.get(c, "#7f8c8d") for c in configs]
+    def plot_accuracy_per_configuration(self, full_eval_df: pd.DataFrame) -> List[str]:
+        """grafik_akurasi_per_konfigurasi_<MODUL>.png: satu grafik per modul, akurasi ± SE per konfigurasi dan baseline kelas mayoritas."""
+        paths = []
+        for mod in sorted(full_eval_df["code_module"].unique()):
+            mdf = full_eval_df[full_eval_df["code_module"] == mod].sort_values("konfigurasi")
             baseline = mdf["baseline_zeror"].values[0]
+            x = np.arange(len(mdf))
 
-            x_pos = np.arange(len(configs))
-            ax.bar(x_pos, means, yerr=ses, capsize=4, color=colors, alpha=0.9, edgecolor="black", linewidth=0.8)
-            ax.axhline(baseline, color="#c0392b", linestyle="--", linewidth=1.5, label=f"ZeroR: {baseline:.3f}")
+            fig, ax = plt.subplots(figsize=(self.TEXT_WIDTH_IN, 3.1))
+            ax.axhline(baseline, color="#7a7a7a", linestyle="--", linewidth=1.2)
+            ax.text(-0.55, baseline, f" Baseline kelas mayoritas {baseline:.4f}".replace(".", ","),
+                    ha="left", va="top", fontsize=9, color="#4a4a4a",
+                    bbox=dict(facecolor="white", edgecolor="none", pad=1))
+            for xi, (_, row) in zip(x, mdf.iterrows()):
+                color, marker, _ = self.CONCEPT_STYLE.get(row["konsep_diuji"], ("#7f8c8d", "o", ""))
+                ax.errorbar(xi, row["rata_akurasi"], yerr=row["standard_error"], fmt=marker, color=color,
+                            markersize=8, capsize=4, elinewidth=1.4, markeredgecolor="white", markeredgewidth=1)
+                ax.annotate(f"{row['rata_akurasi']:.4f}".replace(".", ","), (xi, row["rata_akurasi"] + row["standard_error"]),
+                            textcoords="offset points", xytext=(0, 4), ha="center", fontsize=9, color="#1f1f1f")
 
-            ax.set_title(f"Modul {mod}", fontsize=12, fontweight="bold")
-            ax.set_xticks(x_pos)
-            ax.set_xticklabels(configs, fontsize=9)
-            ax.set_ylim([0.45, 0.95])
-            ax.legend(loc="lower right", fontsize=8)
+            low = min(baseline, (mdf["rata_akurasi"] - mdf["standard_error"]).min())
+            high = (mdf["rata_akurasi"] + mdf["standard_error"]).max()
+            pad = (high - low) * 0.25
+            ax.set_ylim(low - pad * 1.6, high + pad * 1.4)
+            ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=6, steps=[1, 2, 5, 10]))
+            ax.set_xlim(-0.6, len(mdf) - 0.4)
+            ax.set_xticks(x)
+            ax.set_xticklabels([f"{k}\n({f})" for k, f in zip(mdf["konfigurasi"], mdf["fitur_masukan"])], fontsize=9)
+            ax.set_ylabel("Rata-rata akurasi", fontsize=10)
+            ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.2f}".replace(".", ",")))
+            ax.tick_params(axis="y", labelsize=9)
+            ax.grid(axis="x", visible=False)
+            for side in ["top", "right"]:
+                ax.spines[side].set_visible(False)
 
-        if n_mods < len(axes):
-            fig.delaxes(axes[7])
+            shown = [c for c in self.CONCEPT_STYLE if c in set(mdf["konsep_diuji"])]
+            handles = [matplotlib.lines.Line2D([0], [0], marker=self.CONCEPT_STYLE[c][1], color=self.CONCEPT_STYLE[c][0],
+                                               linestyle="None", markersize=7, label=self.CONCEPT_STYLE[c][2]) for c in shown]
+            ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2, fontsize=9, frameon=False)
+            plt.tight_layout()
 
-        fig.text(0.5, 0.02, "Konfigurasi Varian Definisi Fitur", ha="center", fontsize=12, fontweight="bold")
-        fig.text(0.01, 0.5, "Rata-rata Akurasi (Stratified 10-Fold CV)", va="center", rotation="vertical", fontsize=12, fontweight="bold")
-        plt.suptitle("Perbandingan Akurasi Model Prediksi per Konfigurasi pada Setiap Modul OULAD", fontsize=15, fontweight="bold", y=0.98)
-        plt.tight_layout(rect=[0.02, 0.03, 1, 0.95])
-
-        out_path = os.path.join(self.figures_dir, "grafik_akurasi_per_konfigurasi.png")
-        plt.savefig(out_path, dpi=300)
-        plt.close()
-        return out_path
+            out_path = os.path.join(self.figures_dir, f"grafik_akurasi_per_konfigurasi_{mod}.png")
+            plt.savefig(out_path, dpi=300, bbox_inches="tight")
+            plt.close(fig)
+            paths.append(out_path)
+        return paths
 
     def plot_delta_vs_se(self, full_eval_df: pd.DataFrame) -> str:
         """grafik_selisih_akurasi_vs_se.png: |Delta| per varian dibandingkan ambang SE acuan (One-Standard-Error Rule)."""
         comp_df = full_eval_df[full_eval_df["konfigurasi"] != "K0"].copy()
 
-        plt.figure(figsize=(14, 7))
+        plt.figure(figsize=(self.TEXT_WIDTH_IN, 6.6))
         comp_df["mod_conf"] = comp_df["code_module"] + " - " + comp_df["konfigurasi"] + " (" + comp_df["konsep_diuji"] + ")"
 
         comp_df.sort_values(["code_module", "konfigurasi"], inplace=True)
@@ -106,11 +115,11 @@ class PlotGenerator:
         bar_colors = ["#e74c3c" if status == "Bermakna" else "#3498db" for status in comp_df["status_1_se"]]
 
         plt.barh(y_pos, comp_df["abs_delta"], color=bar_colors, alpha=0.85, edgecolor="black", label="|Delta| Varian")
-        plt.plot(comp_df["se_acuan"], y_pos, "k|", markersize=14, markeredgewidth=2.5, label="Ambang Batas SE Acuan")
+        plt.plot(comp_df["se_acuan"], y_pos, "k|", markersize=9, markeredgewidth=2, label="Ambang Batas SE Acuan")
 
-        plt.yticks(y_pos, comp_df["mod_conf"], fontsize=9)
-        plt.xlabel("Besaran Selisih Akurasi Terhadap Acuan (|Delta|)", fontsize=11, fontweight="bold")
-        plt.title("Selisih Akurasi terhadap Acuan Berdasarkan One-Standard-Error Rule\n(|Delta| > SE acuan menandakan selisih bermakna)", fontsize=13, fontweight="bold")
+        plt.yticks(y_pos, comp_df["mod_conf"], fontsize=8.5)
+        plt.xticks(fontsize=9)
+        plt.xlabel("Besaran selisih akurasi terhadap acuan (|Delta|)", fontsize=10)
 
         from matplotlib.patches import Patch
         from matplotlib.lines import Line2D
@@ -119,7 +128,7 @@ class PlotGenerator:
             Patch(facecolor="#3498db", edgecolor="black", label="Tidak Bermakna (|Delta| <= SE acuan)"),
             Line2D([0], [0], color="black", marker="|", linestyle="None", markersize=12, markeredgewidth=2, label="Ambang SE Acuan")
         ]
-        plt.legend(handles=legend_elements, loc="lower right", fontsize=10)
+        plt.legend(handles=legend_elements, loc="lower right", fontsize=9)
         plt.tight_layout()
 
         out_path = os.path.join(self.figures_dir, "grafik_selisih_akurasi_vs_se.png")
@@ -140,7 +149,7 @@ class PlotGenerator:
         numeric_map = {"Stabil": 0, "Sensitif": 1, "Tidak Diuji": -1}
         encoded = matrix_data.map(lambda x: numeric_map.get(x, 0))
 
-        plt.figure(figsize=(9, 6))
+        plt.figure(figsize=(5.6, 3.6))
         cmap = matplotlib.colors.ListedColormap(["#bdc3c7", "#2ecc71", "#e74c3c"])
         bounds = [-1.5, -0.5, 0.5, 1.5]
         norm = matplotlib.colors.BoundaryNorm(bounds, cmap.N)
@@ -154,12 +163,13 @@ class PlotGenerator:
             cbar=False,
             linewidths=1.5,
             linecolor="white",
-            annot_kws={"fontsize": 11, "fontweight": "bold", "color": "white"}
+            annot_kws={"fontsize": 10, "fontweight": "bold", "color": "white"}
         )
 
-        plt.title("Matriks Sensitivitas Konsep Fitur Terhadap Variasi Definisi per Modul", fontsize=13, fontweight="bold", pad=15)
-        plt.ylabel("Modul Kursus", fontsize=11, fontweight="bold")
-        plt.xlabel("Konsep Fitur Dinamis", fontsize=11, fontweight="bold")
+        plt.ylabel("Modul", fontsize=10)
+        plt.xlabel("Konsep fitur", fontsize=10)
+        plt.xticks(fontsize=9)
+        plt.yticks(fontsize=9, rotation=0)
         plt.tight_layout()
 
         out_path = os.path.join(self.figures_dir, "grafik_sensitivitas_konsep.png")
@@ -401,7 +411,7 @@ class PlotGenerator:
         rows = list(df["baris"])
         y = np.arange(len(rows))[::-1]
 
-        fig, ax = plt.subplots(figsize=(10, 13))
+        fig, ax = plt.subplots(figsize=(self.TEXT_WIDTH_IN, 7.6))
         fig.patch.set_facecolor(self.SURFACE)
         ax.set_facecolor(self.SURFACE)
 
@@ -418,9 +428,9 @@ class PlotGenerator:
         for key, label, color, marker, offset in series:
             vals = df[f"selisih_delta_{key}"].values * 100
             sig = (df[f"status_1_se_{key}"] == "Bermakna").values
-            ax.scatter(vals[sig], y[sig] + offset, s=64, marker=marker, color=color,
+            ax.scatter(vals[sig], y[sig] + offset, s=36, marker=marker, color=color,
                        edgecolor=self.SURFACE, linewidth=1.2, zorder=3)
-            ax.scatter(vals[~sig], y[~sig] + offset, s=64, marker=marker, facecolor=self.SURFACE,
+            ax.scatter(vals[~sig], y[~sig] + offset, s=36, marker=marker, facecolor=self.SURFACE,
                        edgecolor=color, linewidth=1.8, zorder=3)
             ax.scatter([], [], s=64, marker=marker, color=color, label=label)
 
@@ -431,7 +441,7 @@ class PlotGenerator:
             ax.plot([], [], " ", label="* = hasil Random Forest tidak informatif (akurasi K0 tidak melampaui baseline > 1 SE)")
 
         ax.set_yticks(y)
-        ax.set_yticklabels(rows, fontsize=9, color=self.TEXT_PRIMARY)
+        ax.set_yticklabels(rows, fontsize=8.5, color=self.TEXT_PRIMARY)
         for tick, flag in zip(ax.get_yticklabels(), not_informative):
             if flag:
                 tick.set_color(self.TEXT_SECONDARY)
@@ -444,12 +454,9 @@ class PlotGenerator:
         ax.tick_params(axis="x", colors=self.TEXT_SECONDARY, labelsize=9)
         ax.tick_params(axis="y", length=0)
         ax.set_xlabel("Selisih akurasi terhadap K0 (poin persen); kanan = lebih baik, kiri = lebih buruk",
-                      fontsize=10, color=self.TEXT_SECONDARY)
-        ax.set_title("Uji Ketahanan Alat Ukur: Selisih Akurasi per Varian\n"
-                     "Regresi Logistik vs Random Forest pada sampel dan fold yang sama",
-                     fontsize=12, fontweight="bold", color=self.TEXT_PRIMARY, loc="left")
+                      fontsize=9, color=self.TEXT_SECONDARY)
         # Legenda di bawah sumbu agar tidak menutupi titik data
-        ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.05), ncol=2, fontsize=9,
+        ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.06), ncol=1, fontsize=8.5,
                   frameon=False, labelcolor=self.TEXT_PRIMARY)
         plt.tight_layout()
 

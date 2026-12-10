@@ -59,7 +59,7 @@ Semua path diatur di `config/config.yaml`.
 ```powershell
 python -m unittest discover -s tests -t . -v
 ```
-Ada 34 test (`unittest` bawaan, tanpa dependency tambahan). Test ini memakai data sintetis kecil untuk memeriksa rumus delapan varian, aturan kohort, complete cases, kriteria 1-SE, dan penanda baseline. Dataset OULAD tidak diperlukan.
+Ada 35 test (`unittest` bawaan, tanpa dependency tambahan). Test ini memakai data sintetis kecil untuk memeriksa rumus delapan varian, aturan kohort, complete cases, kriteria 1-SE, dan penanda baseline. Dataset OULAD tidak diperlukan.
 
 ---
 
@@ -139,7 +139,7 @@ Grafik di `outputs/figures/`:
 
 | File | Isi |
 | :--- | :--- |
-| `grafik_akurasi_per_konfigurasi.png` | Akurasi ± SE per konfigurasi dengan garis baseline |
+| `grafik_akurasi_per_konfigurasi_<MODUL>.png` | Satu grafik per modul (AAA sampai GGG): akurasi ± SE per konfigurasi dengan garis baseline |
 | `grafik_selisih_akurasi_vs_se.png` | \|Δ\| terhadap ambang SE acuan |
 | `grafik_sensitivitas_konsep.png` | Matriks status sensitif/stabil |
 | `grafik_selisih_semua_metrik.png` | Heatmap selisih kelima metrik terhadap K0 (disarankan sebagai grafik utama pembahasan) |
@@ -187,7 +187,7 @@ Skripsi/
 ├── dokumen_penelitian/      lembar dan pedoman pengodean (xlsx, docx, csv, pdf)
 ├── LICENSE                  MIT untuk kode
 ├── config/config.yaml       path, cutoff, kohort, model, konfigurasi K0–K5
-├── tests/                   unittest: metrics, cohort, extractor, builder, explorer
+├── tests/                   unittest: metrics, cohort, extractor, builder, explorer, plots
 ├── src/
 │   ├── data/                loader.py (tabel + cutoff + target), cohort.py (kohort + atrisi), explorer.py (ringkasan eksplorasi)
 │   ├── features/            extractor.py (8 varian), builder.py (complete cases + korelasi)
