@@ -1,0 +1,6 @@
+pasangan,n_modul,modul,rata_akurasi_acuan,rata_akurasi_konfigurasi,rata_selisih,win,tie,loss,statistik_w,p_value_mentah,p_value_holm,keputusan
+K1 vs K0,7,"AAA,BBB,CCC,DDD,EEE,FFF,GGG",0.7997,0.7994,-0.0003,1,2,4,4.0,0.4375,0.4375,Gagal Tolak H0
+K2 vs K0,7,"AAA,BBB,CCC,DDD,EEE,FFF,GGG",0.7997,0.8045,0.0048,7,0,0,0.0,0.0156,0.0781,Gagal Tolak H0
+K3 vs K0,6,"AAA,BBB,CCC,DDD,EEE,FFF",0.8018,0.8046,0.0028,5,0,1,3.0,0.1562,0.3125,Gagal Tolak H0
+K4 vs K0,6,"AAA,BBB,CCC,DDD,EEE,FFF",0.8018,0.787,-0.0148,0,0,6,0.0,0.0312,0.125,Gagal Tolak H0
+K5 vs K0,7,"AAA,BBB,CCC,DDD,EEE,FFF,GGG",0.7997,0.7758,-0.0239,1,0,6,2.0,0.0469,0.1406,Gagal Tolak H0

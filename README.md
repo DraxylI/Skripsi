@@ -48,7 +48,7 @@ python run_pipeline.py all --module AAA    # satu modul saja
 | `preprocess` | Cutoff, kohort, 8 varian fitur, complete cases, korelasi, register | dataset | `processed/module_*.csv`, `tabel_atrisi_kohort.csv`, `tabel_korelasi_fitur.csv`, `tabel_register_keputusan_rekonstruksi.csv`, `tabel_persiapan_*.csv` |
 | `train` | Regresi logistik, stratified 10-fold CV, K0–K5 per modul | preprocess | `models/*.joblib` |
 | `predict` | Prediksi out-of-fold | train | `predictions/semua_prediksi.csv` |
-| `evaluate` | Kriteria 1-SE, status sensitif/stabil, metrik pelengkap | train | `tabel_evaluasi_lengkap.csv`, `tabel_sensitivitas_konsep.csv`, `tabel_metrik_pelengkap.csv`, dll. |
+| `evaluate` | Kriteria 1-SE, status sensitif/stabil, metrik pelengkap, uji Wilcoxon + Holm, VIF | train | `tabel_evaluasi_lengkap.csv`, `tabel_sensitivitas_konsep.csv`, `tabel_metrik_pelengkap.csv`, `tabel_uji_wilcoxon_holm.csv`, `tabel_vif_*.csv`, dll. |
 | `sensitivity` | Uji ulang C2 dengan `C2_due` | preprocess | `tabel_sensitivitas_c2.csv` |
 | `robustness` | Uji ketahanan dengan Random Forest | evaluate | `tabel_rf_*.csv` |
 | `visualize` | Grafik 300 DPI | evaluate | `figures/*.png` |
@@ -130,6 +130,9 @@ Semua tabel ada di `outputs/tables/`. Nilai berbentuk desimal 0–1; kalikan 100
 | `tabel_metrik_pelengkap.csv` | Presisi, recall, F1, AUC-ROC beserta selisih dan status 1-SE informatif |
 | `tabel_perbandingan_sensitivitas_metrik.csv` | Jumlah modul sensitif per konsep menurut tiap metrik |
 | `tabel_korelasi_fitur.csv` | Korelasi antarvarian dalam satu konsep |
+| `tabel_akurasi_per_modul_konfigurasi.csv` | Matriks akurasi rata-rata modul × K0–K5 (masukan uji Wilcoxon) |
+| `tabel_uji_wilcoxon_holm.csv` | Uji hipotesis Wilcoxon signed-rank complete-case K1–K5 vs K0: N, rata-rata akurasi, win/tie/loss, p mentah, p Holm, keputusan (α = 0,05) |
+| `tabel_vif_detail.csv`, `tabel_vif_per_konfigurasi.csv` | VIF tiap fitur per modul × konfigurasi dan ringkasannya (rata-rata, maksimum, jumlah VIF > 10) |
 | `tabel_sensitivitas_c2.csv` | Selisih K5 (C2) vs K5 (C2_due) terhadap K0 |
 | `tabel_rf_evaluasi_lengkap.csv`, `tabel_rf_metrik_pelengkap.csv`, `tabel_rf_sensitivitas_konsep.csv` | Hasil Random Forest dengan format yang sama |
 | `tabel_rf_perbandingan_lr.csv` | Selisih, status, dan arah per varian: regresi logistik vs Random Forest |

@@ -21,6 +21,7 @@ from src.models.predictor import ModelPredictor
 from src.evaluation.metrics import Evaluator
 from src.evaluation.reporter import ReportGenerator
 from src.evaluation.register import ReconstructionRegister
+from src.evaluation.hypothesis import accuracy_matrix, wilcoxon_vs_baseline, vif_detail, vif_summary
 from src.visualization.plots import PlotGenerator
 
 
@@ -277,11 +278,13 @@ def run_evaluate(cfg: dict, target_module: str = None) -> dict:
     eval_dfs = []
     supplementary_dfs = []
     sensitivity_records = []
+    module_datasets = {}
     modules_to_run = [target_module] if target_module else list(training_results.keys())
 
     for mod in modules_to_run:
         mod_file = os.path.join(proc_dir, f"module_{mod}.csv")
         module_df = pd.read_csv(mod_file)
+        module_datasets[mod] = module_df
         targets = module_df["target"].values
         mod_res = training_results[mod]
 
@@ -301,6 +304,8 @@ def run_evaluate(cfg: dict, target_module: str = None) -> dict:
     full_eval_df = pd.concat(eval_dfs, ignore_index=True)
     sens_df = pd.DataFrame(sensitivity_records)
 
+    run_hypothesis_tests(cfg, {m: training_results[m] for m in modules_to_run}, module_datasets, tables_dir)
+
     console_summary = reporter.generate_console_summary(full_eval_df, sens_df)
     print(console_summary)
     not_informative = sens_df.loc[~sens_df["acuan_melampaui_baseline"], "code_module"].tolist()
@@ -312,6 +317,32 @@ def run_evaluate(cfg: dict, target_module: str = None) -> dict:
         "sens_df": sens_df,
         "saved_paths": saved_paths
     }
+
+
+def run_hypothesis_tests(cfg: dict, training_results: dict, module_datasets: dict, tables_dir: str) -> dict:
+    configurations = {
+        mod: cfg["configurations"]["ggg"] if mod == "GGG" else cfg["configurations"]["standard"]
+        for mod in module_datasets
+    }
+    acc = accuracy_matrix(training_results)
+    if len(acc) < 2:
+        print("Uji Wilcoxon dilewati: butuh minimal dua modul.")
+        wil = pd.DataFrame()
+    else:
+        wil = wilcoxon_vs_baseline(acc)
+        wil.to_csv(os.path.join(tables_dir, "tabel_uji_wilcoxon_holm.csv"), index=False)
+        acc.round(4).rename_axis("code_module").to_csv(os.path.join(tables_dir, "tabel_akurasi_per_modul_konfigurasi.csv"))
+        print("\nUji Wilcoxon signed-rank (complete-case) vs K0, koreksi Holm-Bonferroni, alpha = 0.05:")
+        print(wil[["pasangan", "n_modul", "rata_akurasi_acuan", "rata_akurasi_konfigurasi", "win", "tie", "loss",
+                   "p_value_mentah", "p_value_holm", "keputusan"]].to_string(index=False))
+
+    detail = vif_detail(module_datasets, configurations)
+    summary = vif_summary(detail)
+    detail.to_csv(os.path.join(tables_dir, "tabel_vif_detail.csv"), index=False)
+    summary.to_csv(os.path.join(tables_dir, "tabel_vif_per_konfigurasi.csv"), index=False)
+    print("\nDiagnostik multikolinearitas (VIF) per konfigurasi:")
+    print(summary.to_string(index=False))
+    return {"wilcoxon": wil, "vif_detail": detail, "vif_summary": summary}
 
 
 def run_sensitivity(cfg: dict, target_module: str = None) -> pd.DataFrame:
