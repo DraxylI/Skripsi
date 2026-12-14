@@ -35,8 +35,8 @@ class BuildModuleDatasetsTest(unittest.TestCase):
                 ("AAA", "2013J", 1, 70.0, 72.0, 65.0, 0.5, -2.0, -1.0),
                 ("AAA", "2013J", 3, 50.0, 55.0, 40.0, 1.0, -5.0, -4.0),
                 ("AAA", "2013J", 6, 60.0, NAN, 60.0, 0.5, 1.0, 1.0),
-                ("GGG", "2013J", 4, NAN, NAN, NAN, 0.5, -1.0, -1.0),
-                ("GGG", "2013J", 7, NAN, NAN, NAN, 1.0, -3.0, -3.0),
+                ("GGG", "2013J", 4, 60.0, NAN, 55.0, 0.5, -1.0, -1.0),
+                ("GGG", "2013J", 7, 80.0, NAN, 90.0, 1.0, -3.0, -3.0),
             ],
             columns=["code_module", "code_presentation", "id_student", "B1", "B2", "B3", "C1", "C2", "C2_due"],
         )
@@ -69,7 +69,7 @@ class BuildModuleDatasetsTest(unittest.TestCase):
 
         self.assertEqual(stats.loc[("AAA", "A1"), "n"], len(self.datasets["AAA"]))
 
-    def test_dataset_ggg_tanpa_konsep_b(self):
+    def test_dataset_ggg_tidak_mensyaratkan_b2(self):
         self.assertEqual(set(self.datasets["GGG"]["id_student"].tolist()), {4, 7})
 
     def test_atrisi_mencatat_jumlah_sampel_akhir_per_modul(self):
@@ -80,7 +80,7 @@ class BuildModuleDatasetsTest(unittest.TestCase):
         self.assertEqual(attrition.loc["GGG", "tanpa_penilaian_lengkap"], 1)
         self.assertEqual(attrition.loc["GGG", "sampel_analisis_akhir"], 2)
 
-    def test_korelasi_ggg_tanpa_konsep_skor_penilaian_berjalan(self):
-        ggg_concepts = self.correlations[self.correlations["code_module"] == "GGG"]["konsep"].tolist()
+    def test_korelasi_skor_ggg_hanya_pasangan_tanpa_b2(self):
+        ggg = self.correlations[(self.correlations["code_module"] == "GGG") & (self.correlations["konsep"] == "Skor penilaian berjalan")]
 
-        self.assertNotIn("Skor penilaian berjalan", ggg_concepts)
+        self.assertEqual(list(zip(ggg["varian_1"], ggg["varian_2"])), [("B1", "B3")])

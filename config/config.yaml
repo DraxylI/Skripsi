@@ -47,8 +47,8 @@ modules:
     - "EEE"
     - "FFF"
     - "GGG"
-  ggg_omit_concepts:
-    - "B"
+  ggg_omit_variants:
+    - "B2"
 
 configurations:
   # Konfigurasi standar untuk modul AAA s.d. FFF
@@ -60,12 +60,13 @@ configurations:
     K4: ["A1", "B3", "C1"]  # Variasi Skor (B3)
     K5: ["A1", "B1", "C2"]  # Variasi Penyelesaian (C2)
 
-  # Konfigurasi khusus modul GGG (tanpa konsep skor B)
+  # Konfigurasi khusus modul GGG (tanpa K3 karena B2 tidak terdefinisi, total bobot 0)
   ggg:
-    K0: ["A1", "C1"]        # Acuan
-    K1: ["A2", "C1"]        # Variasi Aktivitas VLE (A2)
-    K2: ["A3", "C1"]        # Variasi Aktivitas VLE (A3)
-    K5: ["A1", "C2"]        # Variasi Penyelesaian (C2)
+    K0: ["A1", "B1", "C1"]  # Acuan
+    K1: ["A2", "B1", "C1"]  # Variasi Aktivitas VLE (A2)
+    K2: ["A3", "B1", "C1"]  # Variasi Aktivitas VLE (A3)
+    K4: ["A1", "B3", "C1"]  # Variasi Skor (B3)
+    K5: ["A1", "B1", "C2"]  # Variasi Penyelesaian (C2)
 
 concept_mapping:
   K1: "Aktivitas VLE"
@@ -86,9 +87,9 @@ sensitivity_analysis:
       K5: ["A1", "B1", "C2"]
       K5_sens: ["A1", "B1", "C2_due"]
     ggg:
-      K0: ["A1", "C1"]
-      K5: ["A1", "C2"]
-      K5_sens: ["A1", "C2_due"]
+      K0: ["A1", "B1", "C1"]
+      K5: ["A1", "B1", "C2"]
+      K5_sens: ["A1", "B1", "C2_due"]
 
 # Uji ketahanan alat ukur: model kedua dijalankan pada sampel, fold, seed, dan konfigurasi K0-K5 yang sama.
 # Regresi logistik tetap alat ukur utama dan satu-satunya dasar status sensitif/stabil.

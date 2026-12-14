@@ -55,16 +55,17 @@ class EvaluateModuleTest(unittest.TestCase):
         self.assertEqual(eval_df.loc["K1", "status_1_se"], "Tidak Bermakna")
         self.assertAlmostEqual(eval_df.loc["K1", "rasio_delta_se"], 1.0)
 
-    def test_modul_ggg_konsep_skor_penilaian_tidak_diuji(self):
+    def test_modul_ggg_tanpa_k3_konsep_skor_dinilai_dari_k4(self):
         configs = {
-            "K0": cfg(0.81, 0.02, ["A1", "C1"]),
-            "K1": cfg(0.835, 0.02, ["A2", "C1"]),
-            "K2": cfg(0.82, 0.02, ["A3", "C1"]),
-            "K5": cfg(0.80, 0.02, ["A1", "C2"]),
+            "K0": cfg(0.81, 0.02, ["A1", "B1", "C1"]),
+            "K1": cfg(0.815, 0.02, ["A2", "B1", "C1"]),
+            "K2": cfg(0.82, 0.02, ["A3", "B1", "C1"]),
+            "K4": cfg(0.78, 0.02, ["A1", "B3", "C1"]),
+            "K5": cfg(0.80, 0.02, ["A1", "B1", "C2"]),
         }
         sensitivity = run_evaluation("GGG", configs)["sensitivity"]
 
-        self.assertEqual(sensitivity["sensitivitas_skor_penilaian"], "Tidak Diuji")
+        self.assertEqual(sensitivity["sensitivitas_skor_penilaian"], "Sensitif")
 
     def test_baris_k0_berlabel_konsep_acuan(self):
         configs = {

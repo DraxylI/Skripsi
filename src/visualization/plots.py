@@ -284,7 +284,7 @@ class PlotGenerator:
         fig.suptitle("Akurasi dan Metrik Pelengkap per Konfigurasi Varian pada Setiap Modul",
                      fontsize=15, fontweight="bold", color=self.TEXT_PRIMARY, y=0.985)
         fig.text(0.5, 0.005,
-                 "Garis tipis pada batang = ±1 SE. Modul GGG tidak menjalankan K3 dan K4 (konsep skor tidak diuji).",
+                 "Garis tipis pada batang = ±1 SE. Modul GGG tidak menjalankan K3 karena B2 tidak terdefinisi (total bobot 0).",
                  ha="center", fontsize=9, color=self.TEXT_SECONDARY)
         plt.tight_layout(rect=[0, 0.015, 1, 0.95])
 

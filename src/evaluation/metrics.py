@@ -112,15 +112,12 @@ class Evaluator:
                 if not row.empty and row["status_1_se"].values[0] == "Bermakna":
                     konsep_a_status = "Sensitif"
 
-        if module_code == "GGG":
-            konsep_b_status = "Tidak Diuji"
-        else:
-            konsep_b_status = "Stabil"
-            for conf in ["K3", "K4"]:
-                if conf in configs_data:
-                    row = eval_df[eval_df["konfigurasi"] == conf]
-                    if not row.empty and row["status_1_se"].values[0] == "Bermakna":
-                        konsep_b_status = "Sensitif"
+        konsep_b_status = "Stabil"
+        for conf in ["K3", "K4"]:
+            if conf in configs_data:
+                row = eval_df[eval_df["konfigurasi"] == conf]
+                if not row.empty and row["status_1_se"].values[0] == "Bermakna":
+                    konsep_b_status = "Sensitif"
 
         konsep_c_status = "Stabil"
         if "K5" in configs_data:

@@ -127,7 +127,7 @@ def run_preprocess(cfg: dict, target_module: str = None) -> dict:
     print(f"     Fitur penilaian terekstraksi untuk {len(ass_feats_df)} siswa.")
 
     print("\n4. Menyusun dataset per modul (Complete Cases pada varian yang diuji)...")
-    builder = DatasetBuilder(ggg_omit_concepts=cfg["modules"]["ggg_omit_concepts"])
+    builder = DatasetBuilder(ggg_omit_variants=cfg["modules"]["ggg_omit_variants"])
     module_datasets, final_attrition_df, correlations_df = builder.build_module_datasets(
         cohort_df, vle_df, ass_feats_df, attrition_df, due_counts=extractor.due_counts_
     )

@@ -7,8 +7,8 @@ import numpy as np
 class DatasetBuilder:
     """Menggabungkan fitur ke kohort, menyaring sampel analisis bersama (complete cases), melengkapi tabel atrisi, dan menghitung korelasi antarvarian."""
 
-    def __init__(self, ggg_omit_concepts: List[str] = None):
-        self.ggg_omit_concepts = ggg_omit_concepts or ["B"]
+    def __init__(self, ggg_omit_variants: List[str] = None):
+        self.ggg_omit_variants = ggg_omit_variants or ["B2"]
 
     def build_module_datasets(
         self,
@@ -61,11 +61,9 @@ class DatasetBuilder:
             base_count = len(mdf)
             base_risk_rate = mdf["target"].mean()
 
-            # GGG tanpa konsep B (Subbab 3.5.4)
-            if mod == "GGG":
-                required_cols = ["A1", "A2", "A3", "C1", "C2"]
-            else:
-                required_cols = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2"]
+            # GGG tanpa B2 karena total bobot penilaian sampai batas waktu 0 (Subbab 3.5.4)
+            omit = self.ggg_omit_variants if mod == "GGG" else []
+            required_cols = [v for v in varian_dicatat if v not in omit]
 
             jumlah_tanpa_klik = int((tanpa_catatan_klik & modul_mask).sum())
             diisi_nol_per_varian = {
@@ -131,8 +129,8 @@ class DatasetBuilder:
                     "spearman": round(r_spearman, 4)
                 })
 
-            if mod != "GGG":
-                for pair in [("B1", "B2"), ("B1", "B3"), ("B2", "B3")]:
+            for pair in [("B1", "B2"), ("B1", "B3"), ("B2", "B3")]:
+                if pair[0] in required_cols and pair[1] in required_cols:
                     r_pearson = valid_mdf[pair[0]].corr(valid_mdf[pair[1]], method="pearson")
                     r_spearman = valid_mdf[pair[0]].corr(valid_mdf[pair[1]], method="spearman")
                     correlation_records.append({

@@ -59,7 +59,7 @@ Semua path diatur di `config/config.yaml`.
 ```powershell
 python -m unittest discover -s tests -t . -v
 ```
-Ada 35 test (`unittest` bawaan, tanpa dependency tambahan). Test ini memakai data sintetis kecil untuk memeriksa rumus delapan varian, aturan kohort, complete cases, kriteria 1-SE, dan penanda baseline. Dataset OULAD tidak diperlukan.
+Ada 40 test (`unittest` bawaan, tanpa dependency tambahan). Test ini memakai data sintetis kecil untuk memeriksa rumus delapan varian, aturan kohort, complete cases, kriteria 1-SE, dan penanda baseline. Dataset OULAD tidak diperlukan.
 
 ---
 
@@ -70,7 +70,7 @@ Ada 35 test (`unittest` bawaan, tanpa dependency tambahan). Test ini memakai dat
 | Target | Fail/Withdrawn = 1 (berisiko), Pass/Distinction = 0 | 3.4 | `data/loader.py` |
 | Batas waktu | `cutoff_day = floor(0,5 × module_presentation_length)`, hari 0 s.d. cutoff (inklusif) | 3.8.3 | `data/loader.py` |
 | Kohort | (a) percobaan pertama per modul ditentukan dari **seluruh** registrasi; (b) percobaan pertama yang batal registrasi ≤ cutoff dikeluarkan dan tidak digantikan | 3.8.3 | `data/cohort.py` |
-| Sampel analisis | Complete cases pada semua varian yang dipakai di modul (GGG tanpa B) | 3.8.1 | `features/builder.py` |
+| Sampel analisis | Complete cases pada semua varian yang dipakai di modul (GGG tanpa B2) | 3.8.1 | `features/builder.py` |
 | Penilaian | TMA dan CMA saja (Exam dikeluarkan), `is_banked = 0`, skor kosong diabaikan | 3.8.1 | `features/extractor.py` |
 | Model | `LogisticRegression` L2 bawaan, `max_iter=1000`, `random_state=42` | 3.8.4 | `models/trainer.py` |
 | Evaluasi | Stratified 10-fold (shuffle, seed 42), fold identik untuk K0–K5, `StandardScaler` di-fit di fold latih | 3.8.4 | `models/trainer.py` |
@@ -94,7 +94,7 @@ Ada 35 test (`unittest` bawaan, tanpa dependency tambahan). Test ini memakai dat
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Fitur | A1+B1+C1 | **A2**+B1+C1 | **A3**+B1+C1 | A1+**B2**+C1 | A1+**B3**+C1 | A1+B1+**C2** |
 
-Modul GGG hanya menjalankan K0, K1, K2, K5 tanpa konsep B karena semua penilaian bertenggat ≤ cutoff berbobot 0 (Subbab 3.5.4).
+Modul GGG menjalankan K0, K1, K2, K4, K5 tanpa K3 karena semua penilaian bertenggat ≤ cutoff berbobot 0 sehingga B2 tidak terdefinisi (Subbab 3.5.4). B1 dan B3 tetap dapat dihitung.
 
 ### Analisis pelengkap (tidak mengubah status sensitif/stabil)
 

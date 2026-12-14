@@ -29,6 +29,7 @@ FFF,K2,Aktivitas VLE,0.814,0.0057,0.85,Tidak Bermakna,0.7863,0.0034,0.46,Tidak B
 FFF,K3,Skor penilaian berjalan,0.8095,0.0011,0.17,Tidak Bermakna,0.7846,0.0017,0.23,Tidak Bermakna,naik,naik,True,True,True
 FFF,K4,Skor penilaian berjalan,0.7961,-0.0123,1.83,Bermakna,0.7427,-0.0402,5.4,Bermakna,turun,turun,True,True,True
 FFF,K5,Penyelesaian penilaian,0.7714,-0.037,5.53,Bermakna,0.7857,0.0028,0.38,Tidak Bermakna,turun,naik,False,False,True
-GGG,K1,Aktivitas VLE,0.7871,0.0,0.0,Tidak Bermakna,0.6977,-0.0401,4.1,Bermakna,tetap,turun,False,False,False
-GGG,K2,Aktivitas VLE,0.789,0.0019,0.16,Tidak Bermakna,0.7744,0.0366,3.74,Bermakna,naik,naik,True,False,False
-GGG,K5,Penyelesaian penilaian,0.7383,-0.0488,4.12,Bermakna,0.7216,-0.0162,1.65,Bermakna,turun,turun,True,True,False
+GGG,K1,Aktivitas VLE,0.7895,-0.0005,0.05,Tidak Bermakna,0.7417,-0.0039,0.61,Tidak Bermakna,tetap,turun,False,True,True
+GGG,K2,Aktivitas VLE,0.7954,0.0054,0.53,Tidak Bermakna,0.7549,0.0093,1.45,Bermakna,naik,naik,True,False,True
+GGG,K4,Skor penilaian berjalan,0.792,0.002,0.19,Tidak Bermakna,0.7412,-0.0044,0.68,Tidak Bermakna,naik,turun,False,True,True
+GGG,K5,Penyelesaian penilaian,0.7681,-0.022,2.18,Bermakna,0.7427,-0.0029,0.46,Tidak Bermakna,turun,turun,True,False,True
